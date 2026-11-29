@@ -1,0 +1,328 @@
+---
+permalink: book/index.html
+pageEstimateHref: "/#estimate"
+---
+{% extends "base.njk" %}
+
+{% block head %}
+<title>Book a free estimate visit | {{ site.company }} Halifax</title>
+<meta name="description" content="Book a free 30-minute estimate visit with ETRA Pro Services. Pick a weekday and a time that suits you - weekdays 9:00 AM to 4:30 PM Atlantic, Halifax &amp; HRM.">
+<link rel="canonical" href="{{ site.url }}/book">
+{% endblock %}
+
+{% block styles %}{% include "lander-styles.njk" %}
+<style>
+/* Booking page - slots, date picker and booking states */
+.book-hero { padding: 2rem 0 0.5rem; background: linear-gradient(180deg, var(--white) 0%, var(--bg) 100%); }
+.book-hero h1 {
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.08; letter-spacing: -0.035em;
+  margin: 0 0 0.85rem; font-weight: 800;
+}
+.book-hero .hero-sub { margin-bottom: 0; }
+.book-steps { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 1.1rem 0 0; padding: 0; list-style: none; font-size: 0.9rem; color: var(--ink-soft); font-weight: 500; }
+.book-steps li { display: inline-flex; align-items: center; gap: 0.45rem; }
+.book-steps .step-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--copper-soft); color: var(--copper);
+  display: inline-grid; place-items: center;
+  font-size: 0.75rem; font-weight: 700; flex: none;
+}
+.book-form { padding-top: 1.5rem; }
+.book-fieldset { border: 0; padding: 0; margin: 0 0 0.35rem; }
+.book-fieldset legend { font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); padding: 0; margin-bottom: 0.35rem; }
+.slot-grid { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+.slot {
+  padding: 0.6rem 0.95rem; border-radius: 10px;
+  border: 1.5px solid var(--line); background: var(--bg);
+  color: var(--ink); font: inherit; font-size: 0.92rem; font-weight: 600;
+  cursor: pointer; transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.slot:hover { border-color: var(--copper); background: var(--white); }
+.slot.selected { background: var(--copper); border-color: var(--copper); color: var(--white); }
+.slot:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+.slot-status { font-size: 0.92rem; color: var(--ink-soft); margin: 0.35rem 0 0; }
+.slot-status.error { color: #9a3412; }
+.book-error {
+  display: none; margin-top: 0.85rem; padding: 0.8rem 1rem;
+  border: 1.5px solid #e5b4a0; border-radius: 10px;
+  background: #fdf3ef; color: #7c2d12; font-size: 0.92rem;
+}
+.book-error.show { display: block; }
+.book-error button { margin-left: 0.5rem; font: inherit; font-weight: 600; color: var(--copper); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+</style>
+{% endblock %}
+
+{% block body %}
+<section class="book-hero">
+  <div class="wrap">
+    <p class="eyebrow">Halifax &amp; HRM &middot; Free estimate visit</p>
+    <h1>Book a free estimate visit</h1>
+    <p class="hero-sub">Pick a weekday and a 30-minute time that suits you. We will confirm by phone or text.</p>
+    <ol class="book-steps">
+      <li><span class="step-num" aria-hidden="true">1</span> Pick a day</li>
+      <li><span class="step-num" aria-hidden="true">2</span> Pick a time</li>
+      <li><span class="step-num" aria-hidden="true">3</span> Tell us about the job</li>
+    </ol>
+  </div>
+</section>
+
+<section class="estimate book-form" id="book">
+  <div class="wrap">
+    <div class="form-card">
+      <div class="form-fields" id="bookingFields">
+        <h2>Pick your time</h2>
+        <p class="form-lead">Weekdays, 9:00 AM to 4:30 PM Atlantic. 30-minute visits, no obligation.</p>
+        <form id="bookingForm">
+          <p class="hp-field"><label>Leave this empty: <input name="bot-field"></label></p>
+          <div class="form-grid cols-2 cols-desktop">
+            <div class="field span-2">
+              <label for="bookDate">Date</label>
+              <input id="bookDate" name="date" type="date" required>
+            </div>
+            <div class="field span-2">
+              <fieldset class="book-fieldset">
+                <legend>Time</legend>
+                <div class="slot-grid" id="slotGrid" role="group" aria-label="Available times"></div>
+                <p class="slot-status" id="slotStatus" role="status">Pick a date to see available times.</p>
+              </fieldset>
+            </div>
+            <div class="field">
+              <label for="bookName">Name</label>
+              <input id="bookName" name="name" type="text" autocomplete="name" placeholder="Your name" required>
+            </div>
+            <div class="field">
+              <label for="bookPhone">Phone</label>
+              <input id="bookPhone" name="phone" type="tel" autocomplete="tel" placeholder="(782) 123-4567" required>
+            </div>
+            <div class="field">
+              <label for="bookEmail">Email <span class="optional">(optional)</span></label>
+              <input id="bookEmail" name="email" type="email" autocomplete="email" placeholder="you@email.com">
+            </div>
+            <div class="field">
+              <label for="bookService">Service type</label>
+              <select id="bookService" name="service" required>
+                <option value="" disabled selected>Select a service</option>
+                {%- for opt in site.form_options %}
+                <option>{{ opt }}</option>
+                {%- endfor %}
+              </select>
+            </div>
+            <div class="field span-2">
+              <label for="bookArea">City / area</label>
+              <input id="bookArea" name="area" type="text" placeholder="Halifax, Dartmouth, Bedford&hellip;" required>
+            </div>
+            <div class="field span-2 full span-4">
+              <label for="bookNotes">Notes</label>
+              <textarea id="bookNotes" name="notes" placeholder="What do you need done, and roughly when?"></textarea>
+            </div>
+            <div class="field span-4 full">
+              <button class="btn btn-primary form-submit" type="submit" id="bookingSubmit">Book my visit <span aria-hidden="true">&rarr;</span></button>
+              <p class="form-note">No obligation. Owners review every booking.</p>
+              <p class="book-error" id="bookingError" role="alert"></p>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="form-success" id="bookingSuccess" role="status" aria-live="polite">
+        <div class="check" aria-hidden="true">&#10003;</div>
+        <h3>You're booked in</h3>
+        <p>We'll confirm by phone/text.<br>
+        <strong id="confirmWhen"></strong><br>
+        Need to change it? Call <a href="tel:{{ site.phone_e164 }}"><strong>{{ site.phone_display }}</strong></a>
+        or email <a href="mailto:{{ site.email }}"><strong>{{ site.email }}</strong></a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var AVAIL_URL = "https://app.etra.ca/.netlify/functions/booking-availability";
+  var CREATE_URL = "https://app.etra.ca/.netlify/functions/create-booking";
+
+  var form = document.getElementById("bookingForm");
+  var dateInput = document.getElementById("bookDate");
+  var slotGrid = document.getElementById("slotGrid");
+  var slotStatus = document.getElementById("slotStatus");
+  var errorBox = document.getElementById("bookingError");
+  var submitBtn = document.getElementById("bookingSubmit");
+  var selectedTime = null;
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function toISO(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function parseISO(s) {
+    var p = s.split("-");
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function isWeekday(d) { var day = d.getDay(); return day !== 0 && day !== 6; }
+  function formatTime(hhmm) {
+    var p = hhmm.split(":");
+    var h = Number(p[0]);
+    var m = p[1];
+    var suffix = h >= 12 ? "PM" : "AM";
+    var h12 = h % 12;
+    if (h12 === 0) h12 = 12;
+    return h12 + ":" + m + " " + suffix;
+  }
+  function formatDate(iso) {
+    // Format from the calendar parts, not via a Date instant, so the day
+    // never shifts when the visitor's timezone differs from Atlantic.
+    var p = iso.split("-");
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    var weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    var months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    return weekdays[d.getDay()] + ", " + months[d.getMonth()] + " " + Number(p[2]) + ", " + p[0];
+  }
+
+  // Weekdays only, next 30 days.
+  var today = new Date();
+  var maxDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 30);
+  dateInput.min = toISO(today);
+  dateInput.max = toISO(maxDate);
+
+  function showError(msg, withRetry) {
+    errorBox.textContent = "";
+    errorBox.appendChild(document.createTextNode(msg));
+    if (withRetry) {
+      var retry = document.createElement("button");
+      retry.type = "button";
+      retry.textContent = "Try again";
+      retry.addEventListener("click", function () { loadSlots(); });
+      errorBox.appendChild(retry);
+    }
+    errorBox.classList.add("show");
+  }
+  function clearError() { errorBox.classList.remove("show"); errorBox.textContent = ""; }
+
+  function setStatus(msg, isError) {
+    slotStatus.textContent = msg;
+    slotStatus.classList.toggle("error", !!isError);
+  }
+
+  function clearSlots() {
+    slotGrid.innerHTML = "";
+    selectedTime = null;
+  }
+
+  function renderSlots(slots) {
+    clearSlots();
+    if (!slots || slots.length === 0) {
+      setStatus("No times left that day - try another day.");
+      return;
+    }
+    setStatus("Pick a time - all times Atlantic.");
+    slots.forEach(function (t) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "slot";
+      b.textContent = formatTime(t);
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () {
+        slotGrid.querySelectorAll(".slot").forEach(function (s) {
+          s.classList.remove("selected");
+          s.setAttribute("aria-pressed", "false");
+        });
+        b.classList.add("selected");
+        b.setAttribute("aria-pressed", "true");
+        selectedTime = t;
+        clearError();
+      });
+      slotGrid.appendChild(b);
+    });
+  }
+
+  function loadSlots() {
+    var iso = dateInput.value;
+    clearSlots();
+    clearError();
+    if (!iso) { setStatus("Pick a date to see available times."); return; }
+    var d = parseISO(iso);
+    if (!isWeekday(d)) {
+      setStatus("We book visits Monday to Friday - pick a weekday.", true);
+      return;
+    }
+    setStatus("Checking available times\u2026");
+    fetch(AVAIL_URL + "?date=" + encodeURIComponent(iso))
+      .then(function (res) {
+        if (!res.ok) throw new Error("availability request failed: " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data || !Array.isArray(data.slots)) throw new Error("bad availability response");
+        renderSlots(data.slots);
+      })
+      .catch(function () {
+        setStatus("We couldn't load times for that day.", true);
+        showError("We couldn't load the available times. Check your connection and try again.", true);
+      });
+  }
+
+  dateInput.addEventListener("change", loadSlots);
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    clearError();
+    if (!dateInput.value) { showError("Pick a date first."); dateInput.focus(); return; }
+    if (!isWeekday(parseISO(dateInput.value))) { showError("We book visits Monday to Friday - pick a weekday."); return; }
+    if (!selectedTime) { showError("Pick a time slot first."); return; }
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+
+    var fd = new FormData(form);
+    var payload = {
+      date: dateInput.value,
+      time: selectedTime,
+      name: String(fd.get("name") || "").trim(),
+      phone: String(fd.get("phone") || "").trim(),
+      email: String(fd.get("email") || "").trim(),
+      service: String(fd.get("service") || "").trim(),
+      area: String(fd.get("area") || "").trim(),
+      notes: String(fd.get("notes") || "").trim(),
+      "bot-field": String(fd.get("bot-field") || "")
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Booking\u2026";
+    fetch(CREATE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          return { status: res.status, ok: res.ok, data: data };
+        });
+      })
+      .then(function (result) {
+        if (result.ok) {
+          document.getElementById("confirmWhen").textContent =
+            formatDate(payload.date) + " at " + formatTime(payload.time) + " Atlantic";
+          document.getElementById("bookingFields").classList.add("hide");
+          document.getElementById("bookingSuccess").classList.add("show");
+          document.getElementById("bookingSuccess").scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        var msg = (result.data && (result.data.error || result.data.message)) || "";
+        if (result.status === 409) {
+          loadSlots();
+          // Show after loadSlots: it clears the error box when it starts.
+          showError("That time was just taken - pick another slot.");
+        } else if (result.status === 400) {
+          showError(msg || "Something in the form needs fixing - check the details and try again.");
+        } else {
+          showError(msg || "We couldn't save your booking. Please try again, or call us and we'll book it for you.");
+        }
+      })
+      .catch(function () {
+        showError("We couldn't reach the booking service. Check your connection and try again, or call us and we'll book it for you.");
+      })
+      .finally(function () {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = "Book my visit <span aria-hidden=\"true\">&rarr;</span>";
+      });
+  });
+})();
+</script>
+{% endblock %}
