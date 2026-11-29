@@ -1,0 +1,37 @@
+# Build check + Lighthouse performance budget for the ETRA Pro Services site.
+#
+# Runs on every push and pull request to main:
+#  1. Builds the Eleventy site (same command Netlify runs).
+#     A broken build fails here, before Netlify tries to deploy it.
+#  2. Runs Lighthouse CI against the built site in _site and fails the
+#     PR if the homepage is too slow (see .lighthouserc.json).
+#     No paid service, no secrets, no upload of results anywhere.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build site
+        run: npm run build
+
+      - name: Run Lighthouse CI
+        run: npx --yes @lhci/cli@0.14.0 autorun
